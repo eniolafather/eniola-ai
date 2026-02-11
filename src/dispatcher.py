@@ -14,6 +14,9 @@ def get_next_candidate(job_id):
     job = cursor.execute("SELECT * FROM jobs WHERE id = ?", (job_id,)).fetchone()
     if not job or not job['payment_confirmed']:
         return {"status": "error", "message": "Job not found or payment not confirmed."}
+    
+    if job['status'] == 'matched':
+        return {"status": "error", "message": "Job already successfully matched."}
 
     # 2. Find best worker not yet contacted for this job
     # Logic: High rating first, must be above 3.5, same category, same location
