@@ -16,15 +16,16 @@ def get_next_candidate(job_id):
         return {"status": "error", "message": "Job not found or payment not confirmed."}
 
     # 2. Find best worker not yet contacted for this job
-    # Logic: High rating first, same category, same location
+    # Logic: High rating first, must be above 3.5, same category, same location
     query = """
-        SELECT u.id, u.full_name, u.phone 
+        SELECT u.id, u.full_name, u.phone, u.rating, u.trust_score 
         FROM users u 
         JOIN services s ON u.id = s.user_id 
         WHERE s.category = ? 
         AND u.location LIKE ? 
+        AND u.rating >= 3.5
         AND u.id NOT IN (SELECT worker_id FROM jobs WHERE id = ? AND worker_id IS NOT NULL)
-        ORDER BY u.rating DESC LIMIT 1
+        ORDER BY u.rating DESC, u.trust_score DESC LIMIT 1
     """
     worker = cursor.execute(query, (job['category'], f"%{job['location']}%", job_id)).fetchone()
     
